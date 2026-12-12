@@ -1,0 +1,23 @@
+{
+  "source": "OpenML electricity (data_id=151)",
+  "n_samples": 45312,
+  "n_features": 8,
+  "feature_names": [
+    "date",
+    "day",
+    "period",
+    "nswprice",
+    "nswdemand",
+    "vicprice",
+    "vicdemand",
+    "transfer"
+  ],
+  "target": "class",
+  "classes": {
+    "DOWN": 26075,
+    "UP": 19237
+  },
+  "missing_values": 0,
+  "n_train_full": 36249,
+  "n_test": 9063
+}

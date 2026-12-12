@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-06T17:52:26",
+  "os": "Windows 11 (10.0.26300)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "physical_cores": 10,
+  "logical_cores": 16,
+  "ram_gb": 15.71,
+  "gpu": "not used (CPU-only experiments)",
+  "python": "3.13.7",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "matplotlib": "3.11.2",
+  "psutil": "7.2.2",
+  "codecarbon": "3.3.3",
+  "seed": 42,
+  "test_size": 0.2,
+  "fractions": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "repeats": 5,
+  "energy_window_s": 10.0,
+  "n_jobs": 1
+}

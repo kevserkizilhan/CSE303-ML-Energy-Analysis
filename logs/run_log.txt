@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-06T17:52:26",
+  "os": "Windows 11 (10.0.26300)",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "physical_cores": 10,
+  "logical_cores": 16,
+  "ram_gb": 15.71,
+  "gpu": "not used (CPU-only experiments)",
+  "python": "3.13.7",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "matplotlib": "3.11.2",
+  "psutil": "7.2.2",
+  "codecarbon": "3.3.3",
+  "seed": 42,
+  "test_size": 0.2,
+  "fractions": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "repeats": 5,
+  "energy_window_s": 10.0,
+  "n_jobs": 1
+}
+{
+  "source": "OpenML electricity (data_id=151)",
+  "n_samples": 45312,
+  "n_features": 8,
+  "feature_names": [
+    "date",
+    "day",
+    "period",
+    "nswprice",
+    "nswdemand",
+    "vicprice",
+    "vicdemand",
+    "transfer"
+  ],
+  "target": "class",
+  "classes": {
+    "DOWN": 26075,
+    "UP": 19237
+  },
+  "missing_values": 0,
+  "n_train_full": 36249,
+  "n_test": 9063
+}
+[codecarbon INFO @ 17:52:27] offline tracker init
+[codecarbon WARNING @ 17:52:27] Multiple instances of codecarbon are allowed to run at the same time.
+[ 1/45] Logistic Regression frac=0.25 rep=1 train=0.0188s infer=0.0017s E_train=1.170J E_inf=0.083J F1=0.7415  (22s elapsed)
+[ 2/45] KNN                 frac=0.25 rep=1 train=0.0166s infer=0.1346s E_train=1.136J E_inf=10.034J F1=0.7899  (48s elapsed)
+[ 3/45] Random Forest       frac=0.25 rep=1 train=0.7505s infer=0.1217s E_train=52.085J E_inf=5.981J F1=0.8578  (73s elapsed)
+[ 4/45] Logistic Regression frac=0.50 rep=1 train=0.0300s infer=0.0024s E_train=1.876J E_inf=0.084J F1=0.7416  (94s elapsed)
+[ 5/45] KNN                 frac=0.50 rep=1 train=0.0358s infer=0.1782s E_train=2.281J E_inf=10.824J F1=0.8078  (120s elapsed)
+[ 6/45] Random Forest       frac=0.50 rep=1 train=1.6232s infer=0.1037s E_train=110.634J E_inf=6.363J F1=0.8843  (149s elapsed)
+[ 7/45] Logistic Regression frac=1.00 rep=1 train=0.0551s infer=0.0018s E_train=3.718J E_inf=0.083J F1=0.7411  (172s elapsed)
+[ 8/45] KNN                 frac=1.00 rep=1 train=0.0820s infer=0.2070s E_train=4.678J E_inf=14.243J F1=0.8347  (198s elapsed)
+[ 9/45] Random Forest       frac=1.00 rep=1 train=3.4426s infer=0.1146s E_train=201.125J E_inf=6.949J F1=0.9068  (228s elapsed)
+[10/45] Logistic Regression frac=0.25 rep=2 train=0.0148s infer=0.0020s E_train=1.004J E_inf=0.092J F1=0.7398  (250s elapsed)
+[11/45] KNN                 frac=0.25 rep=2 train=0.0178s infer=0.1450s E_train=1.197J E_inf=9.108J F1=0.7862  (277s elapsed)
+[12/45] Random Forest       frac=0.25 rep=2 train=0.8587s infer=0.0870s E_train=55.954J E_inf=6.440J F1=0.8580  (306s elapsed)
+[13/45] Logistic Regression frac=0.50 rep=2 train=0.0305s infer=0.0022s E_train=2.201J E_inf=0.102J F1=0.7405  (330s elapsed)
+[14/45] KNN                 frac=0.50 rep=2 train=0.0485s infer=0.2271s E_train=3.179J E_inf=14.325J F1=0.8094  (357s elapsed)
+[15/45] Random Forest       frac=0.50 rep=2 train=1.9980s infer=0.1280s E_train=138.573J E_inf=8.300J F1=0.8851  (389s elapsed)
+[16/45] Logistic Regression frac=1.00 rep=2 train=0.0652s infer=0.0045s E_train=5.054J E_inf=0.114J F1=0.7411  (411s elapsed)
+[17/45] KNN                 frac=1.00 rep=2 train=0.0985s infer=0.2579s E_train=5.979J E_inf=15.924J F1=0.8347  (437s elapsed)
+[18/45] Random Forest       frac=1.00 rep=2 train=4.2751s infer=0.1533s E_train=277.803J E_inf=10.439J F1=0.9039  (472s elapsed)
+[19/45] Logistic Regression frac=0.25 rep=3 train=0.0221s infer=0.0025s E_train=1.509J E_inf=0.121J F1=0.7427  (497s elapsed)
+[20/45] KNN                 frac=0.25 rep=3 train=0.0237s infer=0.2241s E_train=1.444J E_inf=13.765J F1=0.7923  (524s elapsed)
+[21/45] Random Forest       frac=0.25 rep=3 train=1.2535s infer=0.1592s E_train=70.101J E_inf=7.956J F1=0.8595  (550s elapsed)
+[22/45] Logistic Regression frac=0.50 rep=3 train=0.0489s infer=0.0028s E_train=2.983J E_inf=0.102J F1=0.7415  (572s elapsed)
+[23/45] KNN                 frac=0.50 rep=3 train=0.0494s infer=0.2544s E_train=3.158J E_inf=16.445J F1=0.8111  (600s elapsed)
+[24/45] Random Forest       frac=0.50 rep=3 train=2.4172s infer=0.1592s E_train=145.268J E_inf=9.160J F1=0.8819  (631s elapsed)
+[25/45] Logistic Regression frac=1.00 rep=3 train=0.0781s infer=0.0023s E_train=5.709J E_inf=0.123J F1=0.7411  (658s elapsed)
+[26/45] KNN                 frac=1.00 rep=3 train=0.1630s infer=0.3697s E_train=7.247J E_inf=18.595J F1=0.8347  (682s elapsed)
+[27/45] Random Forest       frac=1.00 rep=3 train=4.6535s infer=0.1919s E_train=288.479J E_inf=10.011J F1=0.9068  (718s elapsed)
+[28/45] Logistic Regression frac=0.25 rep=4 train=0.0258s infer=0.0031s E_train=1.523J E_inf=0.125J F1=0.7407  (742s elapsed)
+[29/45] KNN                 frac=0.25 rep=4 train=0.0256s infer=0.2598s E_train=1.534J E_inf=14.524J F1=0.7917  (769s elapsed)
+[30/45] Random Forest       frac=0.25 rep=4 train=1.2315s infer=0.1741s E_train=82.438J E_inf=8.845J F1=0.8625  (800s elapsed)
+[31/45] Logistic Regression frac=0.50 rep=4 train=0.0638s infer=0.0026s E_train=3.068J E_inf=0.121J F1=0.7401  (823s elapsed)
+[32/45] KNN                 frac=0.50 rep=4 train=0.0670s infer=0.5132s E_train=3.671J E_inf=18.578J F1=0.8096  (846s elapsed)
+[33/45] Random Forest       frac=0.50 rep=4 train=2.4112s infer=0.2271s E_train=162.456J E_inf=9.508J F1=0.8838  (877s elapsed)
+[34/45] Logistic Regression frac=1.00 rep=4 train=0.0812s infer=0.0037s E_train=5.295J E_inf=0.114J F1=0.7411  (900s elapsed)
+[35/45] KNN                 frac=1.00 rep=4 train=0.1503s infer=0.3475s E_train=7.968J E_inf=16.511J F1=0.8347  (924s elapsed)
+[36/45] Random Forest       frac=1.00 rep=4 train=5.0467s infer=0.1751s E_train=306.281J E_inf=10.849J F1=0.9064  (958s elapsed)
+[37/45] Logistic Regression frac=0.25 rep=5 train=0.0246s infer=0.0025s E_train=1.396J E_inf=0.127J F1=0.7409  (983s elapsed)
+[38/45] KNN                 frac=0.25 rep=5 train=0.0668s infer=0.2964s E_train=1.630J E_inf=13.827J F1=0.7857  (1002s elapsed)
+[39/45] Random Forest       frac=0.25 rep=5 train=1.2093s infer=0.1496s E_train=68.517J E_inf=8.101J F1=0.8574  (1030s elapsed)
+[40/45] Logistic Regression frac=0.50 rep=5 train=0.0593s infer=0.0037s E_train=2.845J E_inf=0.126J F1=0.7411  (1052s elapsed)
+[41/45] KNN                 frac=0.50 rep=5 train=0.3011s infer=0.2861s E_train=3.459J E_inf=16.733J F1=0.8142  (1070s elapsed)
+[42/45] Random Forest       frac=0.50 rep=5 train=2.3214s infer=0.1513s E_train=131.587J E_inf=8.459J F1=0.8833  (1101s elapsed)
+[43/45] Logistic Regression frac=1.00 rep=5 train=0.0816s infer=0.0024s E_train=4.992J E_inf=0.139J F1=0.7411  (1129s elapsed)
+[44/45] KNN                 frac=1.00 rep=5 train=0.1225s infer=0.3083s E_train=6.672J E_inf=17.403J F1=0.8347  (1156s elapsed)
+[45/45] Random Forest       frac=1.00 rep=5 train=4.5308s infer=0.1846s E_train=281.564J E_inf=10.187J F1=0.9070  (1192s elapsed)
+
+Done: 45 experiments in 1195s. Results in 'results/', figures in 'figures/', energy logs in 'energy_logs/'.
+ALL_DONE 
