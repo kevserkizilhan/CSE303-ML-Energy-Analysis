@@ -1,6 +1,7 @@
-# -*- coding: utf-8 -*-
-"""All prose of the paper. Text marked [TO BE FILLED ...] is completed only after the
-real experiments have been run, so that no result is written before it exists."""
+"""All text of the paper. build_paper_ieee.py places it in the IEEE template.
+
+The tables are read from results/summary.csv. The numbers inside the sentences are
+written by hand, so they must be checked again if the experiment is ever repeated."""
 
 TITLE = ("Experimental Analysis of Time, Memory, Energy and Classification Performance "
          "of Logistic Regression, k-Nearest Neighbors and Random Forest")
@@ -19,114 +20,89 @@ AUTHORS = [
 KEYWORDS = ("algorithm analysis, computational complexity, energy consumption, green AI, "
             "logistic regression, k-nearest neighbors, random forest, CodeCarbon")
 
-ABSTRACT_DRAFT = (
-    "Machine learning models are usually compared by accuracy alone, although their time, memory "
-    "and energy costs can differ by orders of magnitude. This paper compares Logistic Regression (LR), "
-    "k-Nearest Neighbors (KNN) and Random Forest (RF) on the OpenML electricity dataset in four "
-    "dimensions: classification performance, training and inference time, peak RAM usage and "
-    "estimated energy consumption. Each model was trained with 25%, 50% and 100% of the training "
-    "set and each configuration was repeated five times (45 runs). Training and inference were "
-    "measured separately; energy was estimated with CodeCarbon using batched measurement windows. "
-    "The measured scaling behaviour is compared with the asymptotic complexity of the scikit-learn "
-    "implementations. [TO BE FILLED: two or three sentences with the main measured findings.]")
 ABSTRACT = (
-    "Machine learning models are usually compared by accuracy alone, although their time, memory "
-    "and energy costs can differ by orders of magnitude. This paper compares Logistic Regression (LR), "
-    "k-Nearest Neighbors (KNN) and Random Forest (RF) on the OpenML electricity dataset (45,312 samples) "
-    "in four dimensions: classification performance, training and inference time, peak RAM usage and "
-    "estimated energy consumption. Each model was trained with 25%, 50% and 100% of the training set "
-    "and each configuration was repeated five times (45 runs) on a CPU-only laptop. Training and "
-    "inference were measured separately; energy was estimated with CodeCarbon using batched measurement "
-    "windows that targeted about ten seconds. The measured scaling was consistent with the asymptotic "
-    "complexity of the implementations: LR inference cost was independent of the training-set size, KNN "
-    "training energy grew by 4.63x for a 4x larger training set (n log n predicts 4.61x), and KNN and RF "
-    "inference grew far less than linearly, in line with the predicted logarithmic growth. With the full training set RF reached the best F1-score (0.906) but needed "
-    "about 12x the total estimated energy of KNN (F1 0.835) and 55x that of LR (F1 0.741). KNN had a low "
-    "training cost, close to that of LR, but the highest inference cost of the three models.")
+    "This paper compares Logistic Regression (LR), k-Nearest Neighbors (KNN) and Random Forest (RF) on the "
+    "OpenML electricity dataset (45,312 samples) in terms of classification performance, training and "
+    "inference time, peak RAM usage and estimated energy consumption. Each model was trained with 25%, 50% "
+    "and 100% of the training set, and each configuration was repeated five times (45 runs) on a laptop CPU. "
+    "Energy was estimated with CodeCarbon by repeating short operations in windows of about ten seconds. "
+    "When the training set grew four times, mean training energy grew 3.6 times for LR, 4.6 times for KNN and "
+    "3.9 times for RF, while inference energy grew by at most 1.3 times. These ratios are compatible with "
+    "the expected time complexities, but three sizes and five repetitions cannot prove a growth order. "
+    "With the full training set, RF reached the highest F1-score (0.906) but needed about 12 times the "
+    "estimated energy of KNN (F1 = 0.835) and 55 times that of LR (F1 = 0.741). KNN was cheap to train "
+    "but had the highest inference cost.")
 
 INTRO = [
-    "Artificial intelligence (AI) systems are increasingly evaluated not only by how accurate they are, "
-    "but also by how much computation, memory and energy they require. Studies on green and sustainable "
-    "computing show that algorithm choice has a direct effect on energy use and carbon emissions [1], [3], "
-    "and that the most accurate model is not always the most efficient one [2], [5]. For classical "
-    "machine learning (ML) algorithms this question is particularly relevant: they are widely used on "
-    "tabular data, they often run on ordinary CPUs or embedded devices [7], and their costs follow "
-    "very different asymptotic laws.",
-    "Algorithm analysis describes cost with asymptotic notation such as O(n log n), but real costs also "
-    "depend on constants, memory access patterns, library implementations and hardware. The relation "
-    "E(n) = P_avg × T(n), where E is energy, P_avg average power and T running time, links energy to time, "
-    "yet energy should also be interpreted together with CPU load and memory behaviour.",
-    "This paper presents a controlled experimental comparison of three widely used classifiers, "
-    "Logistic Regression (LR), k-Nearest Neighbors (KNN) and Random Forest (RF), on the same binary "
-    "classification task and the same hardware. The contributions are: (i) a reproducible measurement "
-    "protocol that measures training and inference separately for time, peak RAM and estimated energy; "
-    "(ii) the derivation of time and memory complexity for the concrete scikit-learn implementations; "
-    "(iii) a comparison of the theoretical expectations with measured scaling over three training-set "
-    "sizes; and (iv) an analysis of the performance versus computational cost trade-off.",
+    "Machine learning (ML) models are often compared by accuracy only. Accuracy does not show how much time, "
+    "memory and energy a model needs, and these costs can differ greatly between algorithms. Earlier studies "
+    "report that energy use depends on the algorithm and its implementation [1], [3], and that the most "
+    "accurate model can also be the most expensive one [5].",
+    "Algorithm analysis describes cost with asymptotic notation such as O(n log n). Real cost also depends on "
+    "constant factors, memory access, the library and the hardware. For this reason we compare the "
+    "theoretical complexity of three classifiers with measurements.",
+    "We study Logistic Regression (LR), k-Nearest Neighbors (KNN) and Random Forest (RF) because they "
+    "represent three different ideas: a linear model, a model that stores the training data, and an ensemble "
+    "of decision trees. Their expected costs are therefore also different. All models solve the same binary "
+    "classification task on the same computer. We (i) measure time, peak RAM and estimated energy separately "
+    "for training and inference, (ii) derive the complexity of the scikit-learn implementations, (iii) compare "
+    "expected and measured growth over three training-set sizes, and (iv) discuss the trade-off between "
+    "performance and cost.",
 ]
 
 RELATED = [
-    "Yu et al. [2] compared LR, KNN, support vector machines, RF, extreme gradient boosting (XGB) and "
-    "several neural networks on two clinical laboratory datasets, measuring inference time and power "
-    "with Intel Power Gadget. Tree ensembles achieved the highest AUROC values, while XGB and LR had the "
-    "shortest inference times, which shows that accuracy and efficiency rankings need not coincide. "
-    "Our study uses three of the same algorithm families but additionally measures the training phase, "
-    "peak RAM and the effect of training-set size.",
-    "Akpınar et al. [1] compared divide-and-conquer algorithms (MergeSort, QuickSort, classical and "
-    "Strassen matrix multiplication) in terms of time, CodeCarbon-estimated energy and carbon emissions, "
-    "using batched measurement windows of about ten seconds. They conclude that energy behaviour depends "
-    "on data characteristics and implementation choices and not only on asymptotic complexity. We adopt "
-    "their batching idea for very short ML operations.",
-    "Penev et al. [3] studied the energy efficiency of heuristic search and optimisation algorithms and "
-    "identified factors that influence the energy consumption of algorithms. Çetinkaya and Sertbaş [6] "
-    "measured processing time and power of CNN, RNN and LSTM models on CPU and GPU architectures with "
-    "datasets of different sizes. Koç and Çetintaş [5] evaluated BERTurk, DistilBERTurk and ConvBERTurk "
-    "for Turkish sentiment analysis and found that the most accurate model also had the highest memory, "
-    "runtime and estimated carbon cost. Iyer et al. [4] proposed a Green AI framework for selecting "
-    "pruning and quantization settings in a CPU-only environment and observed that compression can "
-    "increase runtime memory, so memory has to be treated as a separate constraint. Zhang and Li [7] "
-    "reviewed AI on resource-constrained embedded hardware, where energy and memory are primary limits.",
-    "Unlike most of these works, which focus on deep learning or on inference only, the present study "
-    "measures both phases of classical ML classifiers and links them to asymptotic complexity.",
+    "Yu et al. [2] compared LR, KNN, support vector machines, RF, extreme gradient boosting (XGB) and neural "
+    "networks on two clinical laboratory datasets. RF and XGB had the highest AUROC values, while XGB and LR "
+    "had the shortest inference times. They studied inference; we also measure training, peak RAM and the "
+    "effect of the training-set size.",
+    "Akpınar et al. [1] compared MergeSort, QuickSort and two matrix multiplication algorithms by time, "
+    "CodeCarbon-estimated energy and carbon emissions. They used batched windows of about ten seconds and "
+    "found that energy depends on the data distribution and implementation as well as on asymptotic "
+    "complexity. We use the same batching idea for short ML operations.",
+    "Penev et al. [3] studied the energy efficiency of heuristic search and optimisation algorithms. Çetinkaya "
+    "and Sertbaş [6] compared CNN, RNN and LSTM models on CPU and GPU hardware with three datasets of "
+    "different sizes. Koç and Çetintaş [5] compared three Turkish language models and reported that the most "
+    "accurate one also had the highest memory use, runtime and estimated carbon cost. Iyer et al. [4] "
+    "proposed a framework for selecting pruning and quantization settings by energy, latency, memory and "
+    "carbon. Zhang and Li [7] reviewed AI on embedded devices with limited resources.",
+    "Most of these studies examine deep learning, or only the inference phase. Our study covers both phases "
+    "of three classical classifiers and relates the measurements to their asymptotic complexity.",
 ]
 
 THEORY = [
     ("Notation", [
-        "Let n be the number of training samples, d the number of features, m the number of test "
-        "(query) samples, k the number of neighbours, B the number of trees, K the number of features "
-        "tried at each split and T the number of optimizer iterations. All three models are used "
-        "through scikit-learn [8] with the settings given in Section IV.",
+        "Let n be the number of training samples, d the number of features, m the number of test samples, k the "
+        "number of neighbours, B the number of trees, K the number of features tried at each split and T the "
+        "number of optimizer iterations. All models are used through scikit-learn [8].",
     ]),
     ("Logistic Regression", [
-        "LR models the class probability as P(y=1|x) = σ(wᵀx + b), where σ is the sigmoid function. "
-        "Training minimises the L2-regularised log-loss with the L-BFGS quasi-Newton method [16]. Each "
-        "iteration evaluates the loss and gradient over all samples in O(nd) time and updates the search "
-        "direction from a history of h = 10 vector pairs in O(hd). Training therefore costs O(T·n·d). "
-        "Besides the data, the solver needs O(n + hd) memory, and the final model stores only d + 1 "
-        "parameters, i.e. O(d). Prediction is one dot product per sample, O(d), giving O(m·d) for the "
-        "test set, independent of n.",
+        "LR models the class probability as P(y=1|x) = σ(wᵀx + b), where σ is the sigmoid function. Training "
+        "minimises the L2-regularised log-loss with the L-BFGS method [16]. Each iteration computes the loss and "
+        "the gradient over all samples in O(n·d) time. The update of the search direction uses only a short "
+        "history of vectors, so its O(d) cost is small in comparison. Training therefore costs O(T·n·d). The "
+        "model stores d + 1 parameters, i.e. O(d). Prediction needs one dot product per sample, which gives "
+        "O(m·d) for the test set, independent of n.",
     ]),
     ("k-Nearest Neighbors", [
-        "KNN is a lazy learner: it stores the training set and classifies a query by majority vote among "
-        "its k nearest training samples (Euclidean distance) [10]. With the kd-tree index [11] used here, "
-        "fitting builds the tree by recursive median splits in O(d·n log n) time, and the model must keep "
-        "the whole training set, so memory is O(n·d). A query costs about O(d·log n) on average in low "
-        "dimension (d = 8 here) but can degrade to O(n·d), the brute-force cost, when the data are "
-        "difficult to partition. Inference therefore costs between O(m·d·log n) and O(m·n·d) and, unlike "
-        "LR, grows with the training-set size.",
+        "KNN stores the training set and classifies a sample by the majority vote of its k nearest training "
+        "samples [10]. We use Euclidean distance and a kd-tree index [11]. Building the tree with median splits "
+        "takes O(d·n log n) time, and the model needs O(n·d) memory because it keeps the training data. In low "
+        "dimension (here d = 8) one query takes about O(d·log n) on average, but it can grow to O(n·d) if few "
+        "branches can be skipped. Inference therefore costs between O(m·d·log n) and O(m·n·d).",
     ]),
     ("Random Forest", [
-        "RF is an ensemble of B decision trees, each grown on a bootstrap sample of the training data, "
-        "where only K randomly chosen features are evaluated at each split [9]; the prediction is the "
-        "majority vote (average probability) of the trees. For fully grown CART trees, finding the best "
-        "split requires sorting the node samples, and the average-case training cost is "
-        "Θ(B·K·ñ log² ñ), with ñ ≈ 0.632n distinct samples per bootstrap [12]; in the worst case "
-        "(degenerate, unbalanced trees) it rises to O(B·K·n² log n). A fully grown tree has O(n) nodes, so "
-        "the forest occupies O(B·n) memory. Prediction traverses each tree from root to leaf, O(B·log n) "
-        "per sample on average, giving O(m·B·log n) for the test set.",
-        "Energy follows E(n) = P_avg × T(n). If average power stays roughly constant during a CPU-bound "
-        "computation with n_jobs = 1, the estimated energy should grow in proportion to running time, "
-        "so the complexity classes above also predict the shape of the energy curves.",
+        "RF trains B decision trees, each on a bootstrap sample of the training data, and considers only K random "
+        "features at each split [9]. In scikit-learn, the class probabilities of the trees are averaged. The "
+        "samples of a node are sorted to find the best split. If the splits are reasonably balanced, training "
+        "costs Θ(B·K·n log² n) [12]. A bootstrap sample contains about 0.632n distinct samples, which changes "
+        "only the constant factor in this expression. In the worst case (very unbalanced trees) the cost rises to "
+        "O(B·K·n² log n). The trees have O(n) nodes each, so the forest needs O(B·n) memory. Prediction follows "
+        "one path per tree, which gives O(m·B·log n) on average.",
+    ]),
+    ("Energy", [
+        "Energy, average power and time are related by E = P_avg × T. If the average power is similar for all "
+        "operations, energy grows in the same way as time, and the time complexity also describes the growth "
+        "of energy.",
     ]),
 ]
 
@@ -135,171 +111,161 @@ COMPLEXITY_ROWS = [
     ["KNN (kd-tree)", "O(d·n log n)", "O(m·d·log n) avg., O(m·n·d) worst", "O(n·d)"],
     ["RF (B trees)", "Θ(B·K·n log² n) avg.", "O(m·B·log n) avg.", "O(B·n)"],
 ]
-COMPLEXITY_NOTE = ("Assumptions: dense numeric data; d = 8, k = 5, B = 100, K = ⌊√d⌋ = 2, "
-                   "trees grown without depth limit, n_jobs = 1. Training memory "
-                   "additionally includes the O(n·d) training data in every case.")
+COMPLEXITY_NOTE = ("Assumptions: dense numeric data; d = 8, k = 5, B = 100, K = ⌊√d⌋ = 2; no depth limit; "
+                   "average cases assume reasonably balanced trees. Median imputation and standardisation "
+                   "add at most O(d·n log n) to training and O(m·d) to inference.")
 
 METHOD = [
     ("Dataset", [
-        "The OpenML electricity dataset (data_id 151) [13], [14] was used. It describes the New South "
-        "Wales (Australia) electricity market from May 1996 to December 1998; each record is a 30-minute "
-        "period and the target class (UP/DOWN) indicates whether the price moved up or down relative to a "
-        "24-hour moving average. It contains {n_samples} instances, {n_features} numeric input features "
-        "({features}), a binary target with class distribution {class_dist}, and {missing} missing "
-        "values. The nominal day-of-week attribute was encoded as an integer. The dataset is large enough "
-        "for meaningful scaling curves but small enough for all 45 runs to finish on a laptop CPU.",
+        "We used the OpenML electricity dataset (data_id 151) [13], [14]. It describes the electricity market of "
+        "New South Wales, Australia, from May 1996 to December 1998. Each record covers 30 minutes, and the "
+        "target class (UP/DOWN) shows whether the price is above or below its average over the last 24 hours. "
+        "The dataset has {n_samples} samples, {n_features} input features ({features}) and {missing} missing "
+        "values. The class distribution is {class_dist}. All features except the day were already scaled to 0–1 "
+        "by the data provider; the day was used as a number from 1 to 7. "
+        "The dataset is large enough to compare three training sizes and small enough for a laptop CPU.",
     ]),
     ("Preprocessing and Data Split", [
-        "A single stratified 80/20 split with a fixed random seed (42) produced {n_train_full} training "
-        "and {n_test} test samples. The same test set was used for every run. For the 25% and 50% "
-        "settings, stratified subsamples were drawn from the training set only. All models used the same "
-        "pipeline of median imputation and standardisation; because the pipeline is fitted on the "
-        "training subset only, no information from the test set leaks into training.",
+        "A stratified random 80/20 split with seed 42 produced {n_train_full} training and {n_test} test "
+        "samples. The test set was the same in all runs. The 25% and 50% subsets were drawn only from the "
+        "training set. All models used the same pipeline of median imputation and standardisation, which was "
+        "fitted only on the training samples. The imputation step had no effect on the values because the data "
+        "have no missing values.",
     ]),
     ("Models and Experimental Design", [
-        "LR used the lbfgs solver with C = 1 and max_iter = 1000; KNN used k = 5 with a kd-tree; RF used "
-        "100 trees with default settings (max_features = sqrt, unlimited depth). All estimators were "
-        "configured with n_jobs = 1 (a single worker) so that the comparison reflects algorithmic cost "
-        "rather than scikit-learn's parallelisation; threads used internally by the numerical libraries "
-        "(e.g. BLAS) were not restricted. Each of the 3 models × 3 training sizes (25%, 50%, 100%) was repeated 5 times "
-        "with seeds 43–47, which changed the training subsample and the RF randomisation, giving 45 "
-        "experiments. A short warm-up run preceded the measurements. Mean and sample standard deviation "
-        "over the five repetitions are reported.",
+        "LR used the lbfgs solver with C = 1 and max_iter = 1000. KNN used k = 5 and a kd-tree. RF used 100 trees "
+        "with default settings (max_features = sqrt, no depth limit). KNN and RF were run with n_jobs = 1, so "
+        "scikit-learn used one worker. LR has no such setting here, because n_jobs has no effect on it in the "
+        "version used. Threads inside the numerical libraries (e.g. BLAS) were not limited. The 3 models × "
+        "3 training sizes were repeated 5 times with seeds 43–47, which gives 45 experiments. The seed changes "
+        "the 25% and 50% subsets and the randomness of RF. A short warm-up preceded the measurements. We "
+        "report the mean and the sample standard deviation of the five repetitions.",
     ]),
     ("Measurement Protocol", [
-        "Training and inference were measured separately. Time was measured with time.perf_counter for "
-        "one fit on the training subset and one prediction on the full test set. Peak RAM was measured "
-        "with psutil by sampling the process resident set size (RSS) every 2 ms in a background thread; "
-        "we report the peak increase over the RSS just before the phase (ΔRAM), and the absolute peak "
-        "RSS is also stored in results.csv. Performance was measured by accuracy and macro-averaged "
-        "precision, recall and F1-score.",
-        "Energy was estimated with CodeCarbon [15] (OfflineEmissionsTracker, 1 s sampling). Because "
-        "many operations last only milliseconds, the operation was repeated k = ⌈10 s / t⌉ times inside "
-        "one tracker window, where t is the single-run time measured just before; this targets a window "
-        "of about ten seconds, following [1]. k ranged from 2 for RF training to 5,821 for LR inference, "
-        "and the energy per operation was computed as E_window / k. Because the repeated calls often ran "
-        "faster than the first timed call, the realised windows lasted 1.8–15.5 s (median 10.4 s; 41 of "
-        "90 windows were shorter than 10 s). On this "
-        "Windows laptop CodeCarbon cannot read hardware energy counters; the CPU power it reported "
-        "(15.6–30.4 W) followed the CPU utilization, i.e. it was derived from a load-based power model, "
-        "and RAM power was a constant 10 W. The reported energy is the sum of the CPU and RAM terms. The "
-        "machine's GPU was not used by any experiment, and the GPU power values reported by CodeCarbon "
-        "were physically implausible (up to 3,435 W for a laptop GPU), so the GPU term was excluded; it "
-        "remains in the raw logs. All energy values are therefore software estimates, not physical "
-        "power-meter measurements, and are best used for relative comparison. All raw results "
-        "(results.csv), aggregated results (summary.csv) and the CodeCarbon logs (90 measurement "
-        "windows) are provided with the source code.",
+        "Time was measured with time.perf_counter for one fit on the training subset and one prediction of the "
+        "full test set. During the same call, a background thread read the resident set size (RSS) of the "
+        "process every 2 ms with psutil. We report the highest RSS and its increase over the value just before "
+        "the call (ΔRAM). Performance was measured by accuracy and by macro-averaged precision, recall and "
+        "F1-score.",
+        "Energy was estimated with CodeCarbon [15], which takes one sample per second. Because many operations "
+        "last only milliseconds, each operation was repeated k = ⌈10 s / t⌉ times in one window, where t is the "
+        "time of the single measured call. The energy of one operation is E_window / k. The value k was between "
+        "2 (RF training) and 5,821 (LR inference). Ten seconds was a target and not a minimum: the repeated calls "
+        "were often faster than the first one, so the real windows lasted 1.8–15.5 s (median 10.4 s), and 41 of "
+        "the 90 windows were shorter than 10 s.",
+        "The reported energy is the sum of the CPU and RAM estimates of CodeCarbon. Its GPU estimate, about "
+        "53% of the CodeCarbon total over all windows, was excluded because no experiment used the GPU. The "
+        "console log (run_log.txt) was written before this correction and therefore shows CPU + RAM + GPU, "
+        "while results.csv and summary.csv contain CPU + RAM. The GPU values remain in emissions.csv. All energy values "
+        "are software estimates and not measurements of a power meter, so they are most useful for relative "
+        "comparison.",
     ]),
 ]
 
 FIGURES = [
-    ("fig1_dataset_size_vs_time.png", "Fig. 1. Training-set size vs. training and inference time "
+    ("fig1_dataset_size_vs_time.png", "Training-set size vs. training and inference time "
                                       "(log scale; mean ± std over 5 runs)."),
-    ("fig2_dataset_size_vs_peak_ram.png", "Fig. 2. Training-set size vs. peak RAM increase during "
+    ("fig2_dataset_size_vs_peak_ram.png", "Training-set size vs. peak RAM increase during "
                                           "training and inference."),
-    ("fig3_dataset_size_vs_energy.png", "Fig. 3. Training-set size vs. CodeCarbon-estimated energy per "
+    ("fig3_dataset_size_vs_energy.png", "Training-set size vs. CodeCarbon-estimated energy per "
                                         "fit and per test-set prediction (log scale)."),
-    ("fig4_dataset_size_vs_performance.png", "Fig. 4. Training-set size vs. accuracy, precision, recall "
+    ("fig4_dataset_size_vs_performance.png", "Training-set size vs. accuracy, precision, recall "
                                              "and F1-score (macro average)."),
-    ("fig5_performance_vs_cost_tradeoff.png", "Fig. 5. F1-score vs. total estimated energy, total time "
-                                              "and peak RAM increase (totals and error bars computed per run)."),
+    ("fig5_performance_vs_cost_tradeoff.png", "F1-score vs. total estimated energy, total time "
+                                              "and peak RAM increase (totals computed per run)."),
 ]
 
-TBF = "[TO BE FILLED after the real run: {}]"
 RESULTS = [
     ("Time", [
-        "Fig. 1 and Table III show the measured times. LR training time grew from 0.021 s to 0.072 s "
-        "(3.4x) when the training set grew 4x, in line with the linear O(T·n·d) bound. RF was by far the "
-        "most expensive model to train: 1.06 s at 25% and 4.39 s at 100% (4.1x). This growth is below the "
-        "average-case bound Θ(B·K·ñ log² ñ), which predicts 5.3x, and close to n log n (4.6x), suggesting "
-        "that the log² n term and the worst-case behaviour are not reached on this dataset. KNN training "
-        "only builds the kd-tree and was nearly as cheap as LR (0.030–0.123 s), but single-run times of "
-        "about 0.1 s had a large coefficient of variation (up to 112%), so the batched energy estimate "
-        "below is the more reliable indicator of its scaling.",
-        "Inference behaved as predicted by Table I. LR prediction of the 9,063 test samples took "
-        "2.4–3.0 ms independently of n, since the model size does not depend on n. KNN inference was the "
-        "slowest (0.21–0.30 s) and increased by 1.4x for 4x more training data, which is far below the 4x "
-        "of a brute-force O(m·n·d) search and consistent with logarithmic kd-tree queries. RF inference "
-        "rose slowly from 0.138 s to 0.164 s (1.18x), which is consistent with the O(m·B·log n) growth of "
-        "tree depth (log n grows by 1.15x). With only three training-set sizes these ratios agree with the "
-        "predicted growth orders but cannot prove them.",
+        "Table III and Fig. 1 show the measured times. All growth factors below compare 100% with 25% of the "
+        "training set, i.e. about four times more samples. LR training time grew from 0.021 s to 0.072 s "
+        "(3.4x), close to the 4x of a linear cost. RF was the slowest model to train and grew from 1.06 s to 4.39 s "
+        "(4.1x). This is less than the 5.3x given by n log² n. KNN training grew from 0.030 s to 0.123 s (4.1x), "
+        "but single runs varied strongly: at 50% one run took 0.301 s and the other four 0.036–0.067 s, so the "
+        "standard deviation was larger than the mean.",
+        "LR predicted the 9,063 test samples in 2.4–3.0 ms at all training sizes. KNN had the slowest inference "
+        "and grew from 0.212 s to 0.298 s (1.4x). A brute-force search would grow by about 4x and log n by 1.15x, "
+        "so the kd-tree avoided most distance computations, although growth was somewhat faster than "
+        "logarithmic. RF inference grew from 0.138 s to 0.164 s (1.2x), close to the logarithmic expectation.",
     ]),
     ("Memory", [
-        "Table IV reports both the absolute peak RSS of the process and its peak increase over the "
-        "pre-phase baseline (ΔRAM); Fig. 2 plots ΔRAM because the absolute value also contains the "
-        "Python interpreter and the loaded libraries (about 210 MB in every run). The absolute training "
-        "peak ranged from 214 MB (LR, 25%) to 278 MB (RF, 100%). During training RF needed the most additional memory, "
-        "16.8 MB at 25% and 62.6 MB at 100% (3.7x), which reflects the O(B·n) size of 100 fully grown "
-        "trees. LR and KNN reached about 9 MB at 100%; for LR this is mainly the O(n·d) copies made by the "
-        "imputation and scaling steps, and for KNN the stored training data and kd-tree index, both O(n·d). "
-        "At 25% the KNN increase was below the resolution of the RSS measurement. During inference the "
-        "additional memory stayed below about 2 MB for all models and showed no clear trend, because the "
-        "test set size was fixed; at this scale these small values are dominated by allocator effects.",
+        "Table IV lists the absolute peak RSS and ΔRAM. The absolute value includes the Python interpreter, the "
+        "libraries and the dataset (about 210 MB before each phase), so Fig. 2 shows ΔRAM. RF training needed the "
+        "most additional memory: 16.8 MB at 25% and 62.6 MB at 100% (3.7x). This is close to linear, as expected "
+        "from O(B·n). LR and KNN needed about 9 MB at 100%. For KNN this includes the stored data and the tree. "
+        "The LR model itself has only nine parameters, so its increase comes from temporary copies of the "
+        "training data. The KNN value at 25% (0.03 MB) is too small to be a realistic size of the model; the "
+        "process probably reused memory that it had already reserved. During inference ΔRAM was about 2 MB or "
+        "less for all models and showed no clear trend.",
     ]),
     ("Energy", [
-        "The estimated energy (Fig. 3) closely followed the running time, as expected from "
-        "E = P_avg × T: the ratio E/T corresponded to an average power of about 18–31 W for all models and "
-        "phases. Training energy grew by 3.6x for LR, 4.6x for KNN and 3.9x for RF when the training set "
-        "grew 4x. The KNN value (4.63x) is almost exactly the n log n ratio (4.61x) predicted for kd-tree "
-        "construction. Thanks to batching, the coefficient of variation of the energy estimates was "
-        "7–16%, lower than that of single-run KNN timings. At 100% one RF fit cost 122 J, compared with "
-        "2.9 J for KNN and 2.3 J for LR.",
-        "Inference energy for the whole test set was 0.05 J for LR (constant across sizes), 3.5–4.4 J for "
-        "RF and 5.8–7.4 J for KNN, i.e. about 0.8 mJ per KNN prediction versus 6 µJ per LR prediction. "
-        "KNN therefore shifts its cost from training to inference: its training cost is low, close to that "
-        "of LR (2.9 J vs. 2.3 J at 100%), but its inference cost is the highest of the three models, which "
-        "matters when a model serves many predictions.",
+        "Fig. 3 shows the estimated energy. Training energy grew by 3.6x for LR, 4.6x for KNN and 3.9x for RF. "
+        "The KNN value is close to the 4.6x given by n log n. However, the KNN ratio was between 3.9x and 5.4x in the "
+        "five repetitions, so linear growth (4x) cannot be excluded. With all training data one RF fit needed "
+        "122 J, compared with 2.9 J for KNN and 2.3 J for LR.",
+        "Inference on the whole test set needed 0.05 J for LR, 3.5–4.4 J for RF and 5.8–7.4 J for KNN. With all "
+        "training data this is about 0.8 mJ per KNN prediction and 6 µJ per LR prediction. KNN therefore moves "
+        "its cost from training to inference.",
+        "Energy followed time because the estimated CPU + RAM power changed little between the models: the "
+        "average per model, phase and size was 25.7–30.1 W, and single windows were between 23.1 W and 39.0 W. "
+        "This agreement is not independent evidence, because a software estimate with nearly constant "
+        "power gives energy proportional to time.",
     ]),
     ("Classification Performance", [
-        "Fig. 4 and Table V show that RF achieved the best performance at every training size, with accuracy rising "
-        "from 0.863 to 0.909 and F1-score from 0.859 to 0.906. KNN improved from F1 = 0.789 to 0.835, "
-        "since more stored neighbours give a denser sample of the decision boundary. LR stayed at "
-        "accuracy 0.757 and F1 = 0.741 for all sizes, indicating that the linear model is limited by "
-        "bias rather than by the amount of data. Precision and recall followed the same ordering (at 100%: "
-        "RF 0.908/0.905, KNN 0.837/0.833, LR 0.761/0.736). The standard deviations of all performance "
-        "metrics were about 0.003 or less.",
+        "Table V and Fig. 4 show that RF had the best scores at every training size. Its F1-score rose from 0.859 "
+        "to 0.906 and its accuracy from 0.863 to 0.909. The F1-score of KNN rose from 0.789 to 0.835. LR stayed at "
+        "0.741, which suggests that a linear decision boundary, and not the amount of data, limits this model. "
+        "Always predicting DOWN would give an accuracy of about 0.575, so all models learned useful information. "
+        "The standard deviations of all scores were about 0.003 or less.",
     ]),
     ("Performance–Cost Trade-off", [
-        "Fig. 5 combines performance with cost. With the full training set the total estimated energy "
-        "(training plus inference) was 2.3 J for LR, 10.3 J for KNN and 126.6 J for RF. RF thus bought an "
-        "F1 gain of 0.071 over KNN with about 12x more energy, and a gain of 0.165 over LR with about 55x "
-        "more energy. The trade-off is not purely monotonic, however: RF trained on only 25% of the data "
-        "(F1 = 0.859, 34.5 J) was more accurate than KNN trained on all of it (F1 = 0.835, 10.3 J), and "
-        "adding data improved RF and KNN but not LR. The choice therefore depends on the deployment: RF "
-        "is preferable when accuracy matters most, LR when energy and memory are strictly limited, and KNN "
-        "only when retraining is frequent and the number of predictions is small.",
+        "Fig. 5 combines the F1-score with the total cost of one training and one prediction of the test set. "
+        "With all training data the total estimated energy was 2.3 J for LR, 10.3 J for KNN and 126.6 J for RF. "
+        "Compared with KNN, RF improved the F1-score by 0.071 and used about 12 times the energy. Compared with "
+        "LR, it improved the F1-score by 0.165 and used about 55 times the energy.",
+        "RF trained on 25% of the data (F1 = 0.859, 34.5 J) had a higher F1-score than KNN trained on all data (F1 = "
+        "0.835, 10.3 J) and needed about 27% of the energy of the full RF. Using less training data is thus one "
+        "way to reduce the cost of RF. For this dataset, RF is suitable when the F1-score is most important and "
+        "LR when the lowest cost is most important. KNN lies between them, but its inference cost is paid again "
+        "for every new prediction.",
     ]),
 ]
 
-THREATS = [
-    "Energy values are CodeCarbon estimates based on a power model rather than physical measurements, "
-    "and they include background system activity during the measurement window. Peak RAM was sampled "
-    "every 2 ms, so very short allocation peaks may be missed, and RSS also depends on the memory "
-    "allocator. Only one dataset, default hyperparameters and n_jobs = 1 were used; "
-    "results may differ for high-dimensional data, tuned models or multi-core execution. Finally, the "
-    "electricity data are a time series, and the random split ignores temporal order; this is "
-    "acceptable for comparing computational cost under identical conditions but may make the absolute "
-    "accuracy values optimistic. The experiments ran on a laptop on which other user applications "
-    "remained open, and the threads of the numerical libraries were not restricted, which explains part "
-    "of the timing variance.",
+LIMITATIONS = [
+    "*Energy.* The values are software estimates. In the CodeCarbon log, CPU power showed no correlation with "
+    "the logged CPU utilization (r = −0.04), and the log does not state how the power was obtained. Absolute "
+    "values should therefore be used with caution. The estimate also covers the whole computer, including "
+    "background programs.",
+    "*Repetitions.* The runs were not in random order. From the first to the fifth repetition the average "
+    "estimated power fell from 32.7 W to 24.4 W, while RF training with all data became slower (3.4 s in the "
+    "first and 4.5 s in the last repetition). The standard deviations include this drift. No statistical "
+    "significance test was performed.",
+    "*Time and memory.* Each time value comes from a single call that ran together with the RAM sampling "
+    "thread. Memory peaks shorter than 2 ms can be missed.",
+    "*Data split.* The records form a time series, but the split was random. Test records therefore have "
+    "neighbours in time in the training set, and the date is an input feature. This can make the scores "
+    "higher than for real future data, and KNN and RF may profit more than LR. The scores show performance on "
+    "randomly held-out records and not the ability to forecast prices. A chronological split would be needed for that.",
+    "*Scope.* We used one dataset, three training sizes, one computer and untuned models. The results may not "
+    "hold for data with many features or for parallel execution.",
 ]
 
-CONCLUSION_DRAFT = [TBF.format("conclusion and future work")]
 CONCLUSION = [
-    "This study compared LR, KNN and RF in terms of time, memory, estimated energy and classification "
-    "performance, measuring training and inference separately. The measured scaling agreed well "
-    "with the theoretical analysis: LR inference was independent of n, KNN training energy followed "
-    "n log n almost exactly, KNN and RF inference grew much less than linearly, consistent with the "
-    "predicted logarithmic growth, and RF training was the most "
-    "expensive in time, energy and memory. RF gave the best F1-score (0.906) at roughly 12x the energy "
-    "of KNN and 55x that of LR, while KNN had a low training cost but the highest inference cost. "
-    "Estimated energy was approximately proportional to running time, so asymptotic time complexity "
-    "was a useful first predictor of energy cost for these CPU-bound algorithms.",
-    "Future work: physical power measurement, more and higher-dimensional datasets, multi-core and GPU "
-    "execution, tuned hyperparameters, and further algorithms such as SVM and gradient boosting.",
+    "We compared LR, KNN and RF by time, memory, estimated energy and classification performance in 45 runs. RF "
+    "had the highest F1-score (0.906) and the highest training cost. LR was the cheapest model but its F1-score "
+    "stayed at 0.741. KNN was almost as cheap to train as LR and had the most expensive inference.",
+    "The measured growth was compatible with the complexity analysis: LR inference hardly depended on the "
+    "training-set size, KNN and RF inference grew much more slowly than linearly, and training cost grew roughly "
+    "in proportion to the training-set size. In this experiment the time complexity was a useful first "
+    "indicator of estimated energy.",
+    "Future work could use a power meter, a chronological split, random run order, more training sizes and "
+    "datasets with more features.",
 ]
 
-ACK = ""
+ACK = (
+    "An AI assistant (Claude, Anthropic) was used to edit the language of this paper, to simplify the source "
+    "code and to check the reported numbers against the result files. It did not produce or change any "
+    "experimental data. The authors are responsible for the final content.")
 
 REFERENCES = [
     "D. Akpınar, Ü. B. İnce, O. İlgın, and N. Gözüaçık, “A comparative analysis of divide-and-conquer "
@@ -335,17 +301,9 @@ REFERENCES = [
     "Univ. of Liège, Liège, Belgium, 2014, arXiv:1407.7502.",
     "J. Vanschoren, J. N. van Rijn, B. Bischl, and L. Torgo, “OpenML: Networked science in machine "
     "learning,” *SIGKDD Explor.*, vol. 15, no. 2, pp. 49–60, 2013, doi: 10.1145/2641190.2641198.",
-    "M. Harries, “SPLICE-2 comparative evaluation: Electricity pricing,” Tech. Rep., Univ. of New South "
-    "Wales, Sydney, Australia, 1999.",
+    "M. Harries, “SPLICE-2 comparative evaluation: Electricity pricing,” Univ. of New South Wales, "
+    "Sydney, Australia, Tech. Rep. UNSW-CSE-TR-9905, 1999.",
     "CodeCarbon. Accessed: Dec. 2026. [Online]. Available: https://codecarbon.io/",
     "D. C. Liu and J. Nocedal, “On the limited memory BFGS method for large scale optimization,” "
     "*Math. Program.*, vol. 45, pp. 503–528, 1989, doi: 10.1007/BF01589116.",
 ]
-
-
-def numbers(s, info, ds):
-    cls = ", ".join(f"{k}: {v:,}" for k, v in ds["classes"].items())
-    return dict(n_samples=f'{ds["n_samples"]:,}', n_features=ds["n_features"],
-                features=", ".join(ds["feature_names"]), class_dist=cls,
-                missing=ds["missing_values"], n_train_full=f'{ds["n_train_full"]:,}',
-                n_test=f'{ds["n_test"]:,}')
