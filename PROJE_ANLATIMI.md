@@ -1,113 +1,103 @@
 # Proje Anlatımı
 
-**Ders:** CSE303 Algorithm Analysis
-**Proje:** Yapay Zekâ Algoritmalarında Zaman, Bellek, Enerji ve Performans Karmaşıklığının Deneysel Analizi
-**Grup üyeleri:** 230610025 – Eda Nur Akbolat, 230610050 – Kevser Kızılhan, 230610041 – Zeynep Güneş, 230610061 – Şevval Dağ
-**Seçilen konu:** Machine Learning (Makine Öğrenmesi) modelleri
+Sunuma hazırlık için soru-cevap biçiminde özet. Kod açıklamaları ve savunma soruları [SAVUNMA_HAZIRLIK.md](SAVUNMA_HAZIRLIK.md) dosyasındadır. Aşağıdaki sayılar 5 tekrarın ortalamasıdır ve `results/summary.csv` dosyasından alınmıştır.
 
-## 1. Amaç
+## Projeyi neden yaptık?
 
-Üç klasik sınıflandırma algoritmasını (Logistic Regression, K-Nearest Neighbors, Random Forest) yalnızca doğruluk açısından değil; eğitim ve tahmin süresi, en yüksek RAM kullanımı ve enerji tüketimi açısından da karşılaştırmak. Ölçülen sonuçlar, her algoritmanın teorik Big-O karmaşıklığıyla ilişkilendirilir.
+Makine öğrenmesi modelleri çoğunlukla yalnızca doğruluklarına göre karşılaştırılır. Oysa bir modelin süresi, belleği ve enerjisi de önemlidir. Üç algoritmayı bu dört açıdan karşılaştırdık ve derste öğrendiğimiz Big-O analizinin gerçek ölçümlerle ne kadar uyuştuğuna baktık.
 
-## 2. Veri seti
+## Neden bu üç algoritmayı seçtik?
 
-**OpenML "electricity" (data_id = 151).** Avustralya'nın New South Wales elektrik piyasasına ait 45.312 kayıt (Mayıs 1996 – Aralık 1998) içerir. Her kayıt 30 dakikalık bir dönemi temsil eder. 8 sayısal özellik vardır: date, day, period, nswprice, nswdemand, vicprice, vicdemand, transfer. Hedef değişken `class`, fiyatın 24 saatlik hareketli ortalamaya göre yükselip yükselmediğini (UP/DOWN) gösterir.
+Üçü de aynı sınıflandırma problemini çözer ama çalışma mantıkları ve maliyetleri farklıdır:
 
-Sınıf dağılımı: DOWN 26.075, UP 19.237. Eksik değer yoktur. Bölme sonrası 36.249 eğitim ve 9.063 test örneği elde edilir.
+- **Logistic Regression (LR):** Doğrusal bir modeldir. Eğitimden geriye yalnızca birkaç katsayı kalır.
+- **K-Nearest Neighbors (KNN):** Eğitim verisini saklar. Asıl işi tahmin sırasında yapar.
+- **Random Forest (RF):** 100 karar ağacı kurar. Asıl işi eğitim sırasında yapar.
 
-Bu veri seti seçildi çünkü:
+## Neden Electricity veri setini kullandık?
 
-- Ölçeklenme eğrilerinin anlamlı olmasına yetecek büyüklüktedir.
-- Bütün özellikleri sayısaldır, bu nedenle ön işleme basittir.
-- Bir dizüstü işlemcide 45 deney yaklaşık 20 dakikada biter.
+OpenML'deki "electricity" veri seti (data_id = 151), Avustralya'nın New South Wales bölgesindeki elektrik piyasasının 45.312 yarım saatlik kaydını içerir. Hedef, fiyatın son 24 saatin ortalamasına göre yüksek mi (UP) düşük mü (DOWN) olduğudur.
 
-## 3. Yöntem
+- Üç farklı eğitim boyutunu karşılaştırmaya yetecek kadar büyüktür.
+- 8 özelliği vardır, eksik değeri yoktur. Bu yüzden ön işlemesi basittir. Gün dışındaki özellikler OpenML'de zaten 0–1 aralığına ölçeklenmiş olarak gelir.
+- Az özellikli olması KNN'in kd-tree yapısı için uygundur.
+- 45 deney bir dizüstü bilgisayarda yaklaşık 20 dakikada biter.
 
-- **Veri bölme:** Sabit tohum (seed = 42) ile katmanlı (stratified) %80 eğitim / %20 test bölmesi yapılır. Bütün deneylerde aynı test kümesi kullanılır.
-- **Veri sızıntısının önlenmesi:** Eksik değer doldurma (median) ve standartlaştırma bir `Pipeline` içindedir. Pipeline yalnızca eğitim verisiyle eğitilir; test verisi hiçbir şekilde eğitime katılmaz.
-- **Veri büyüklükleri:** Eğitim kümesinin %25, %50 ve %100'ü kullanılır. Alt örnekler yalnızca eğitim kümesinden alınır.
-- **Tekrar:** Her konfigürasyon 5 kez tekrarlanır (seed 43–47). Toplam 3 × 3 × 5 = 45 deney yapılır.
-- **Adil karşılaştırma:** Bütün modeller aynı ön işlemeyi, aynı test kümesini ve aynı donanımı kullanır. Bütün modellerde `n_jobs = 1` (tek scikit-learn işçisi) ayarlıdır, böylece scikit-learn'ün paralelleştirmesi sonuçları etkilemez. NumPy/BLAS kütüphanelerinin kendi iç iş parçacıkları ise sınırlandırılmamıştır.
-- **Model ayarları:**
-  - Logistic Regression: lbfgs çözücü, C = 1
-  - KNN: k = 5, kd-tree
-  - Random Forest: 100 ağaç, varsayılan ayarlar
+## Deneyleri nasıl gerçekleştirdik?
 
-## 4. Ölçümler
+1. Veriyi sınıf oranlarını koruyarak rastgele %80 eğitim (36.249) ve %20 test (9.063) olarak böldük. Test kümesi bütün deneylerde aynıdır.
+2. Eğitim kümesinin %25, %50 ve %100'ünü kullandık.
+3. Her modele aynı ön işlemeyi uyguladık: eksik değer doldurma ve standartlaştırma. Bu adımlar yalnızca eğitim verisinden öğrenir, böylece test verisinden bilgi sızmaz.
+4. Her konfigürasyonu 5 kez tekrarladık: 3 model × 3 boyut × 5 tekrar = 45 deney.
+5. Eğitimi (`fit`) ve tahmini (`predict`) ayrı ayrı ölçtük.
 
-| Ölçüm | Nasıl ölçülüyor |
-|---|---|
-| Training / Inference Time | `time.perf_counter` ile tek bir eğitim ve test kümesinin tamamı üzerinde tek bir tahmin süresi |
-| Peak RAM | `psutil` ile işlemin RSS belleği 2 ms aralıkla örneklenir; aşama başlamadan önceki değere göre en yüksek artış raporlanır |
-| Training / Inference Energy | CodeCarbon ile tahmin edilir. Kısa işlemler yaklaşık 10 saniyelik bir pencere hedeflenerek k kez tekrarlanır (k = ⌈10 s / tek ölçüm süresi⌉); enerji = pencere enerjisi / k. Tekrarlar ilk ölçümden hızlı koştuğu için gerçekleşen pencereler 1,8–15,5 s sürdü (ortanca 10,4 s; 90 pencerenin 41'i 10 saniyenin altında). |
-| Accuracy, Precision, Recall, F1 | Test kümesinde hesaplanır; precision, recall ve F1 için makro ortalama kullanılır |
+KNN ve RF'te `n_jobs=1` ile tek işçi kullandık. LR'de bu ayar yoktur, çünkü kullandığımız sürümde `n_jobs` parametresinin LR'ye etkisi yoktur. NumPy'nin altındaki BLAS kütüphanesinin iş parçacıklarını sınırlamadık.
 
-Bütün ölçümler için 5 tekrarın ortalaması ve standart sapması `summary.csv` dosyasına yazılır.
+## Zaman karmaşıklığını nasıl hesapladık?
 
-**Önemli notlar:**
+Algoritmanın adımlarını sayarak ve kaynaklardan yararlanarak. n = eğitim örneği, d = özellik, m = test örneği, T = iterasyon, B = ağaç, K = bölünmede denenen özellik sayısı.
 
-- **Enerji bir tahmindir.** CodeCarbon bu bilgisayarda gücü fiziksel olarak ölçemiyor. İşlemci gücünü yükten hesaplayan bir model kullanıyor (15,6–30,4 W), RAM gücünü ise sabit 10 W kabul ediyor. Bu nedenle enerji değerleri makalede "tahmini enerji" olarak sunuldu ve en çok algoritmalar arası göreli karşılaştırma için anlamlıdır.
-- **Ekran kartı enerjisi hesaba katılmadı.** Raporlanan enerji = CPU + RAM. Bilgisayarda bir RTX 4050 ekran kartı var ama deneylerde hiç kullanılmadı. CodeCarbon'un bu kart için verdiği güç değerleri gerçek dışıydı (3.435 W'a kadar), bu yüzden GPU terimi toplama eklenmedi. Ham değerleri `energy_logs/emissions.csv` dosyasında duruyor.
-
-## 5. Teorik karmaşıklık (özet)
-
-Gösterim: n = eğitim örneği, d = özellik sayısı, m = test örneği, B = ağaç sayısı, K = her bölünmede denenen özellik sayısı, T = iterasyon sayısı.
-
-| Model | Eğitim | Tahmin (m örnek) | Model belleği |
+| Model | Eğitim | Tahmin | Model belleği |
 |---|---|---|---|
-| Logistic Regression (L-BFGS) | O(T·n·d) | O(m·d) | O(d) |
-| KNN (kd-tree) | O(d·n log n) | Ortalama O(m·d·log n), en kötü O(m·n·d) | O(n·d) |
-| Random Forest | Ortalama Θ(B·K·n log² n) | Ortalama O(m·B·log n) | O(B·n) |
+| LR | O(T·n·d): her iterasyonda bütün veri okunur | O(m·d): örnek başına bir çarpım-toplam | O(d) |
+| KNN (kd-tree) | O(d·n log n): ağaç kurulur | Ortalama O(m·d·log n), en kötü O(m·n·d) | O(n·d) |
+| RF | Ortalama Θ(B·K·n log² n) | Ortalama O(m·B·log n) | O(B·n) |
 
-Beklentiler:
+Süreyi `time.perf_counter` ile ölçtük. Sonra veri 4 kat büyüdüğünde ölçülen artışı, formülün verdiği artışla karşılaştırdık.
 
-- **Logistic Regression:** Eğitimi yaklaşık doğrusal büyür. Tahmin süresi eğitim verisinin büyüklüğünden bağımsızdır.
-- **KNN:** Eğitimi çok ucuzdur, çünkü yalnızca ağaç kurar ve veriyi saklar. Buna karşılık tahmin maliyeti ve belleği eğitim verisi büyüdükçe artar.
-- **Random Forest:** Eğitimi en pahalı olandır ve doğrusalın biraz üzerinde büyür. Modelin belleği n ile doğrusal artar.
-- **Enerji:** E = P_ort × T ilişkisi nedeniyle enerji eğrilerinin süre eğrilerine benzemesi beklenir.
+## RAM kullanımını nasıl ölçtük?
 
-## 6. Sonuçlar
+`psutil` ile işlemin kullandığı belleği (RSS) ayrı bir iş parçacığında 2 ms'de bir okuduk. En yüksek değeri ve başlangıca göre artışı (ΔRAM) kaydettik. Artışa bakıyoruz, çünkü toplam değerin yaklaşık 210 MB'ı Python, kütüphaneler ve veri setidir.
 
-**Deney ortamı:** Windows 11 dizüstü bilgisayar, Intel Core i7-12650H (10 çekirdek / 16 iş parçacığı), 15,7 GB RAM, Python 3.13.7, scikit-learn 1.9.1, CodeCarbon 3.3.3. GPU kullanılmadı. 45 deney toplam 1.195 saniye (yaklaşık 20 dakika) sürdü.
+## Enerji tüketimini nasıl tahmin ettik?
 
-Eğitim verisinin %100'ü kullanıldığında sonuçlar (5 tekrarın ortalaması):
+CodeCarbon kütüphanesiyle. Bu bir **tahmindir**, güç ölçer cihazla ölçüm değildir.
 
-| Model | Eğitim süresi | Tahmin süresi | Eğitim enerjisi | Tahmin enerjisi | Eğitim tepe RAM (artış) | F1 |
+- CodeCarbon saniyede bir örnek alır ama bazı işlemler birkaç milisaniye sürer. Bu yüzden işlemi k = ⌈10 s / tek süre⌉ kez tekrarlayıp toplam enerjiyi k'ye böldük.
+- 10 saniye bir **hedeftir, alt sınır değildir**. Tekrarlar ilk çağrıdan çoğunlukla hızlı olduğu için gerçek pencereler 1,8–15,5 s sürdü (ortanca 10,4 s). 90 pencerenin 41'i 10 saniyeden kısaydı.
+- **Raporlanan enerji = CPU + RAM.** Modeller ekran kartını kullanmadığı için CodeCarbon'un GPU tahminini çıkardık.
+- `logs/run_log.txt` bu düzeltmeden önce yazıldığı için oradaki değerler GPU'yu da içerir. Örnek (1. deney, LR eğitimi): log 1,170 J = CPU + RAM 0,673 J + GPU 0,496 J. CSV'de 0,673 J yazar.
+
+## Sonuçlar (eğitim verisinin %100'ü)
+
+| Model | Eğitim süresi | Tahmin süresi | Eğitim enerjisi | Tahmin enerjisi | Eğitim ΔRAM | F1 |
 |---|---|---|---|---|---|---|
-| Logistic Regression | 0,072 s | 0,003 s | 2,27 J | 0,05 J | 219 MB (+9,2) | 0,741 |
-| KNN | 0,123 s | 0,298 s | 2,94 J | 7,39 J | 221 MB (+8,8) | 0,835 |
-| Random Forest | 4,39 s | 0,164 s | 122,2 J | 4,37 J | 278 MB (+62,6) | 0,906 |
+| LR | 0,072 s | 0,003 s | 2,27 J | 0,05 J | 9,2 MB | 0,741 |
+| KNN | 0,123 s | 0,298 s | 2,94 J | 7,39 J | 8,8 MB | 0,835 |
+| RF | 4,39 s | 0,164 s | 122,2 J | 4,37 J | 62,6 MB | 0,906 |
 
-Tepe RAM, işlemin toplam belleğidir (Python ve kütüphaneler dahil, yaklaşık 210 MB taban). Parantez içindeki değer, eğitim sırasında bu tabana göre oluşan en yüksek artıştır.
+## Neden Random Forest daha fazla enerji tüketiyor?
 
-**Teori ve deney karşılaştırması** (veri 4 katına çıkınca, %25'ten %100'e):
+100 ayrı ağaç kurar. Her ağacın her düğümünde örnekleri sıralayıp en iyi bölünmeyi arar. Bu yüzden eğitimi uzun sürer (4,39 s). Tahmini güç üç modelde birbirine yakın olduğundan (yaklaşık 26–30 W), enerji farkının nedeni süredir: E = P × T. RF toplamda KNN'in yaklaşık 12 katı, LR'nin yaklaşık 55 katı enerji kullandı.
 
-- **Logistic Regression:** Eğitim süresi 3,4 kat arttı, yani yaklaşık doğrusal; teorik beklenti O(T·n·d). Tahmin enerjisi neredeyse hiç değişmedi (1,05 kat); bu da O(m·d) beklentisine, yani n'den bağımsız olmasına uyuyor.
-- **KNN:** Eğitim enerjisi 4,63 kat arttı. Teorik n log n oranı 4,61 kat olduğu için neredeyse birebir örtüşüyor. Tahmin süresi yalnızca 1,4 kat arttı; kaba kuvvet arama olsaydı 4 kat artardı. Bu, kd-tree'nin logaritmik arama beklentisiyle uyumlu. Yalnızca üç veri büyüklüğü olduğu için büyüme mertebesi kesin olarak kanıtlanamaz.
-- **Random Forest:** Eğitim süresi 4,1 kat arttı. Bu, ortalama durum üst sınırının (n log² n, 5,3 kat) altında kalıyor ve n log n'ye (4,6 kat) yakın. Tahmin süresi 1,18 kat arttı; ağaç derinliğinin log n ile büyümesine (1,15 kat) uygun. Bellek 3,7 kat arttı, bu da O(B·n) beklentisine uyuyor.
-- **Enerji ve süre ilişkisi:** Enerji/süre oranı bütün modellerde yaklaşık 18–31 W çıktı. Yani E = P_ort × T ilişkisi geçerli ve zaman karmaşıklığı enerjiyi de iyi öngörüyor.
+## KNN neden tahmin aşamasında daha maliyetli?
 
-**Trade-off:**
+Eğitimde yalnızca veriyi saklar ve kd-tree kurar. Tahminde ise her test örneği için ağaçta gezip uzaklık hesaplayarak en yakın 5 komşuyu bulur. LR aynı iş için yalnızca 8 çarpma ve toplama yapar. Örnek başına yaklaşık 0,8 mJ'e karşı 6 µJ.
 
-- Random Forest en yüksek başarıyı verdi (F1 0,906). Ancak toplam enerjisi (126,6 J) KNN'nin (10,3 J) yaklaşık 12 katı, Logistic Regression'ın (2,3 J) yaklaşık 55 katı.
-- KNN'in eğitim maliyeti düşük ve Logistic Regression'a yakın (2,94 J'e karşı 2,27 J), ama tahmin maliyeti üç model içinde en yüksek.
-- Logistic Regression en ucuz model, fakat veri arttıkça başarısı artmıyor (F1 0,741'de sabit kalıyor).
-- Verinin yalnızca %25'iyle eğitilen Random Forest (F1 0,859), verinin tamamıyla eğitilen KNN'den (F1 0,835) daha başarılı.
+## Logistic Regression neden daha hızlı?
 
-Tüm sayılar `results/summary.csv`, grafikler `figures/` klasöründedir.
+Eğitimi, birkaç iterasyon boyunca basit matris işlemleridir ve bunlar hızlı kütüphanelerle yapılır. Tahmini tek bir çarpım-toplamdır ve eğitim verisinin büyüklüğüne bağlı değildir. Karşılığında modeli basittir: F1 değeri veri artsa da 0,741'de kaldı.
 
-## 7. Dosya yapısı
+## Deney sonuçları teorik karmaşıklıkla ne kadar uyumlu?
 
-```
-main.py                     Bütün deney kodu (tek dosya)
-CALISTIR.bat                Windows'ta kurulum + deneyleri tek tıkla çalıştırır
-requirements.txt            Gerekli kütüphaneler
-results/                    results.csv, summary.csv, system_info.json, dataset_info.json
-figures/                    5 grafik grubu (PNG, 300 dpi)
-energy_logs/                CodeCarbon ölçüm kayıtları (emissions.csv, 90 ölçüm penceresi)
-logs/                       Kurulum, test ve deney çalıştırma çıktıları
-paper/                      İngilizce makale (DOCX + PDF)
-tools/                      Makaleyi CSV'den üreten yardımcı betik
-KURULUM_VE_CALISTIRMA.md    Kurulum ve çalıştırma rehberi
-PROJE_ANLATIMI.md           Bu dosya
-```
+Veri 4 kat büyüyünce (%25 → %100):
+
+| Ölçüm | Ölçülen artış | Teorik beklenti | Yorum |
+|---|---|---|---|
+| LR eğitim süresi | 3,4 kat | 4 kat (doğrusal) | Yakın |
+| KNN eğitim enerjisi | 4,6 kat | 4,6 kat (n log n) | Uyumlu, ama tekrarlarda 3,9–5,4 arasında değişti. Doğrusal artış da dışlanamaz |
+| RF eğitim süresi | 4,1 kat | 5,3 kat (n log² n) | Beklenenden az |
+| LR tahmin enerjisi | 1,05 kat | 1 kat | Uyumlu |
+| KNN tahmin süresi | 1,4 kat | 1,15 kat (log n) ile 4 kat (kaba kuvvet) arası | Logaritmaya daha yakın |
+| RF tahmin süresi | 1,2 kat | 1,15 kat (log n) | Uyumlu |
+| RF eğitim ΔRAM | 3,7 kat | 4 kat (O(B·n)) | Yakın |
+
+Sonuçlar teoriyle **uyumludur ama teoriyi kanıtlamaz**: yalnızca üç veri boyutu ve beş tekrar var.
+
+## Çalışmanın sınırlamaları nelerdir?
+
+- **Enerji tahmindir.** Kayıtlarda tahmini CPU gücü ile CPU kullanımı arasında ilişki görülmedi (r = −0,04) ve gücün hangi yöntemle bulunduğu kayıtta yazmıyor. Güç neredeyse sabit olduğu için "enerji süreyle orantılı" sonucu bağımsız bir kanıt değildir.
+- **Rastgele bölme.** Veri zamana bağlıdır. Rastgele bölünce bir test kaydının yarım saat öncesi ve sonrası eğitimde olabilir. Skorlar gerçek geleceği tahmin etmeye göre yüksek çıkabilir. Bu özellikle KNN ve RF'e yarayabilir.
+- **Tekrarlar arasında kayma var.** Ortalama tahmini güç 1. tekrarda 32,7 W, 5. tekrarda 24,4 W'tır. Deney sırası da rastgele değildi.
+- **Süre tek çağrıdan ölçüldü.** Örneğin KNN'in %50 eğitiminde bir tekrar 0,301 s, diğerleri 0,036–0,067 s sürdü.
+- **Kapsam dar.** Tek veri seti, tek bilgisayar ve ayarlanmamış modeller kullandık. İstatistiksel anlamlılık testi yapmadık.

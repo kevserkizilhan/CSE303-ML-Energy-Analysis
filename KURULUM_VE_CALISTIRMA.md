@@ -1,107 +1,61 @@
 # Kurulum ve Çalıştırma Rehberi (Windows)
 
-Bu rehber, projenin bir Windows bilgisayarda sıfırdan kurulup çalıştırılmasını anlatır. GPU gerekmez. Deneyler Intel Core i7-12650H işlemcili ve 16 GB RAM'li bir dizüstü bilgisayarda çalıştırıldı.
+Projenin genel tanıtımı ve sonuçları [README.md](README.md) dosyasındadır. Bu dosya yalnızca Windows'ta adım adım kurulumu anlatır.
 
-## En kolay yol: tek tıkla çalıştırma
+## Tek tıkla çalıştırma
 
-Klasördeki **`CALISTIR.bat`** dosyasına çift tıklayın. Bu dosya sırasıyla:
+`CALISTIR.bat` dosyasına çift tıklayın. Sanal ortamı kurar, kütüphaneleri yükler, hızlı testi ve ardından 45 deneyi çalıştırır. Yeni sonuçlar `new_run\` klasörüne yazılır, rapordaki `results\` klasörü değişmez. Çıktılar `setup_log.txt`, `test_log.txt` ve `run_log.txt` dosyalarındadır.
 
-1. Sanal ortamı oluşturur.
-2. Kütüphaneleri kurar.
-3. Hızlı testi çalıştırır.
-4. 45 deneyi çalıştırır.
+## Elle kurulum
 
-Kurulum çıktıları `setup_log.txt`, test çıktıları `test_log.txt`, deney ilerlemesi `run_log.txt` dosyasına yazılır. Aşağıdaki adımlar aynı işi elle yapmak içindir.
-
-## 1. Python kurulumu
-
-1. https://www.python.org/downloads/ adresinden **Python 3.11 veya 3.12** sürümünü indirin.
-2. Kurulumun ilk ekranında **"Add python.exe to PATH"** kutusunu işaretleyin.
-3. Kurulumu kontrol etmek için PowerShell'i açın ve şunu yazın:
+1. https://www.python.org/downloads/ adresinden **Python 3.12 veya daha yeni** bir sürüm kurun. Deneyde 3.13.7 kullanıldı. Python 3.11 yeterli değildir, çünkü kullanılan NumPy 2.5.5 en az 3.12 ister. Kurulumda **"Add python.exe to PATH"** kutusunu işaretleyin.
+2. PowerShell'de proje klasörüne geçin ve sanal ortamı kurun:
 
 ```powershell
-python --version
+python -m venv venv
 ```
 
-## 2. Proje klasörüne geçme ve sanal ortam
-
-ZIP dosyasını bir klasöre açın (örnek: `C:\CSE303_Project`). PowerShell'de:
-
 ```powershell
-cd C:\CSE303_Project
-python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-Etkinleştirme komutu "running scripts is disabled" hatası verirse önce şunu çalıştırıp tekrar deneyin:
+"running scripts is disabled" hatası alırsanız önce şunu çalıştırın:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-## 3. Kütüphanelerin kurulumu
+3. Kütüphaneleri yükleyin:
 
 ```powershell
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 4. Hızlı test (yaklaşık 1 dakika)
-
-Kodun bilgisayarınızda sorunsuz çalıştığını sentetik veriyle kontrol eder. Çıktılar `test_output\` klasörüne yazılır. **Bu sonuçlar raporda kullanılmaz.**
+4. Hızlı testi çalıştırın. Sentetik veri kullanır, sonuçları raporda kullanılmaz:
 
 ```powershell
 python main.py --test
 ```
 
-## 5. Asıl deney (yaklaşık 20 dakika)
-
-Deney başlamadan önce:
-
-- Bilgisayarı prize takın, diğer programları (tarayıcı, oyun, Discord vb.) kapatın.
-- Deney sürerken bilgisayarı kullanmayın; ölçümler etkilenir.
-- Windows güç planını deney boyunca değiştirmeyin.
+5. Asıl deneyi çalıştırın (bizim bilgisayarımızda yaklaşık 20 dakika sürdü). Bilgisayarı prize takın, diğer programları kapatın ve deney sırasında bilgisayarı kullanmayın:
 
 ```powershell
-python main.py
+python main.py --out new_run
 ```
 
-İlk çalıştırmada veri seti OpenML'den indirilir (internet gerekir) ve `data\` klasörüne kaydedilir. Ekranda `[ 1/45] ... [45/45]` şeklinde ilerleme görünür.
+İlk çalıştırmada veri seti internetten `data\` klasörüne indirilir.
 
-CodeCarbon bu bilgisayarda donanım enerji sayaçlarını okuyamaz ve gücü işlemci yükünden tahmin eder. Bu beklenen bir durumdur; makalede enerji değerleri bu nedenle "tahmin" olarak sunulmuştur.
-
-Raporlanan enerji yalnızca CPU ve RAM enerjisinin toplamıdır. Kullanılmayan ekran kartının CodeCarbon tarafından tahmin edilen enerjisi ayrı bir sütunda tutulur ve toplama eklenmez.
-
-Var olan `results.csv` dosyasından `summary.csv` ve grafikleri yeniden üretmek için:
+## Makaleyi yeniden üretme
 
 ```powershell
-python main.py --reanalyze
-```
-
-## 6. Oluşan dosyalar
-
-| Dosya / klasör | İçerik |
-|---|---|
-| `results\results.csv` | 45 deneyin ham sonuçları (her satır bir deney) |
-| `results\summary.csv` | Algoritma × veri oranı bazında ortalama (`_mean`) ve standart sapma (`_std`) |
-| `results\system_info.json` | İşlemci, RAM, işletim sistemi ve kütüphane sürümleri |
-| `results\dataset_info.json` | Veri seti bilgileri (örnek, özellik, sınıf sayıları) |
-| `figures\fig1 ... fig5 .png` | Beş grafik grubu |
-| `energy_logs\emissions.csv` | CodeCarbon'un her ölçüm penceresi için tuttuğu kayıtlar |
-
-## 7. Makaleyi sonuçlardan üretme
-
-Makale, IEEE'nin resmi konferans şablonu (US Letter, 2024 sürümü) üzerine kurulur. Şablon `tools\ieee_conference_template_letter.docx` dosyasındadır. Tablolar ve grafikler makaleye doğrudan CSV'den aktarılır:
-
-```powershell
-pip install python-docx
 python tools\build_paper_ieee.py
 ```
 
-Bu komut `paper\paper_ieee.docx` dosyasını oluşturur. PDF için dosyayı Word'de açıp **Dosya → Farklı Kaydet → PDF** seçin. Word, sayfa düzenini LibreOffice'ten biraz farklı hesaplayabilir; PDF'i aldıktan sonra sayfa sayısının 6 olduğunu kontrol edin.
+Bu komut `paper\CSE303_Paper_Revised.docx` dosyasını üretir (varsa üzerine yazar). PDF için dosyayı Word'de açıp **Farklı Kaydet → PDF** seçin ve sayfa sayısını kontrol edin. Metin `tools\paper_text.py` içindedir. Tablolar CSV'den okunur, ama cümlelerin içindeki sayılar elle yazılmıştır: deney tekrarlanırsa bunlar da güncellenmelidir.
 
-## 8. Sık karşılaşılan sorunlar
+## Sık karşılaşılan sorunlar
 
-- **`fetch_openml` bağlantı hatası:** İnternet bağlantısını kontrol edip komutu tekrar çalıştırın; veri bir kez indirildikten sonra internet gerekmez.
-- **`ModuleNotFoundError`:** Sanal ortamın etkin olduğundan (satır başında `(venv)` yazmalı) emin olun ve 3. adımı tekrarlayın.
-- **Deney yarıda kesildi:** `results\results.csv` her deneyden sonra kaydedilir, ancak tutarlı ortalamalar için `python main.py` komutunu baştan çalıştırın.
+- **`fetch_openml` bağlantı hatası:** İnternet bağlantısını kontrol edip tekrar deneyin.
+- **`ModuleNotFoundError`:** Sanal ortam etkin değildir. Satır başında `(venv)` görünmelidir.
+- **"already holds experiment results":** Program var olan sonuçları korur. `--out` ile başka bir klasör adı verin.
+- **Deney yarıda kesildi:** Tamamlanan deneyler `results.csv` dosyasında kalır, ancak program kaldığı yerden devam etmez. Yeni bir klasörle baştan başlatın.
