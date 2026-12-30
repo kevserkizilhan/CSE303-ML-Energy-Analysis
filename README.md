@@ -75,11 +75,10 @@ results/                    results.csv (45 runs), summary.csv, system and datas
 figures/                    five figures
 energy_logs/emissions.csv   CodeCarbon log (90 measurement windows)
 logs/                       console output of the original run
-paper/                      original paper and revised version (DOCX + PDF)
+paper/                      paper (DOCX + PDF)
 tools/                      paper text, build script and IEEE template
 KURULUM_VE_CALISTIRMA.md    installation guide (Turkish)
 PROJE_ANLATIMI.md           project explanation for the presentation (Turkish)
-SAVUNMA_HAZIRLIK.md         code guide, questions and answers (Turkish)
 ```
 
 ## Group Members

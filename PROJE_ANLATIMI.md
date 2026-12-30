@@ -1,6 +1,6 @@
 # Proje Anlatımı
 
-Sunuma hazırlık için soru-cevap biçiminde özet. Kod açıklamaları ve savunma soruları [SAVUNMA_HAZIRLIK.md](SAVUNMA_HAZIRLIK.md) dosyasındadır. Aşağıdaki sayılar 5 tekrarın ortalamasıdır ve `results/summary.csv` dosyasından alınmıştır.
+Sunuma hazırlık için soru-cevap biçiminde özet. Aşağıdaki sayılar 5 tekrarın ortalamasıdır ve `results/summary.csv` dosyasından alınmıştır.
 
 ## Projeyi neden yaptık?
 
