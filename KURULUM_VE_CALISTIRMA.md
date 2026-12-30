@@ -4,7 +4,7 @@ Projenin genel tanıtımı ve sonuçları [README.md](README.md) dosyasındadır
 
 ## Tek tıkla çalıştırma
 
-`CALISTIR.bat` dosyasına çift tıklayın. Sanal ortamı kurar, kütüphaneleri yükler, hızlı testi ve ardından 45 deneyi çalıştırır. Yeni sonuçlar `new_run\` klasörüne yazılır, rapordaki `results\` klasörü değişmez. Çıktılar `setup_log.txt`, `test_log.txt` ve `run_log.txt` dosyalarındadır.
+`CALISTIR.bat` dosyasına çift tıklayın. Sanal ortamı kurar, kütüphaneleri yükler, hızlı testi ve ardından 45 deneyi çalıştırır. Yeni sonuçlar `new_run\` klasörüne yazılır, rapordaki `results\` klasörü değişmez. İlerleme açılan pencerede görünür.
 
 ## Elle kurulum
 

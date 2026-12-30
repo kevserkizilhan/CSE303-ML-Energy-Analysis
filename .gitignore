@@ -3,4 +3,3 @@ test_output/
 new_run/
 venv/
 __pycache__/
-/*_log.txt
